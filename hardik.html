@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PROJECT CODED-REALITY: 4000 AD [VR Experience]</title>
+    <!-- A-Frame VR Framework (WebXR standard for Quest, PCVR, Mobile, Desktop) -->
+    <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
+    <style>
+        body {
+            margin: 0;
+            overflow: hidden;
+            font-family: 'Courier New', Courier, monospace;
+        }
+
+        /* 2D Overlay HUD (Desktop/Mobile fallback) */
+        #hud-overlay {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            z-index: 999;
+            background: rgba(8, 12, 24, 0.85);
+            border: 1px solid #00f0ff;
+            padding: 12px 18px;
+            border-radius: 8px;
+            color: #00f0ff;
+            text-shadow: 0 0 5px #00f0ff;
+            pointer-events: none;
+            max-width: 320px;
+        }
+
+        height: 10px;
+        border-radius: 5px;
+        margin: 4px 0 10px 0;
+        background: #1a2236;
+        overflow: hidden;
+        border: 1px solid #334466;
+        }
+
+        .bar-fill {
+            height: 100%;
+            transition: width 0.2s linear;
+        }
+
+        #toxicity-fill {
+            background: linear-gradient(90deg, #ff0055, #a300cc);
+            width: 20%;
+        }
+
+        #boss-fill {
+            background: linear-gradient(90deg, #00f0ff, #00ff88);
+            width: 100%;
+        }
+
+        #msg-log {
+            font-size: 11px;
+            color: #ffeb3b;
+            margin-top: 6px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Screen HUD for testing without VR -->
+    <div id="hud-overlay">
+        <div><strong>YEAR 4000: PROTOCOL-01</strong></div>
+        <div style="font-size: 11px; color: #aaa;">CONTROLS: Aim Reticle & Click (Desktop) or Trigger (VR)</div>
+        <hr style="border: 0; border-top: 1px solid #00f0ff33; margin: 8px 0;" />
+
+        <div>☣ ATMOSPHERIC TOXICITY: <span id="tox-txt">20%</span></div>
+        <div class="hud-bar">
+            <div id="toxicity-fill" class="bar-fill"></div>
+        </div>
+
+        <div>🛡 AI CORE [07] SHIELD: <span id="boss-txt">100%</span></div>
+        <div class="hud-bar">
+            <div id="boss-fill" class="bar-fill"></div>
+        </div>
+
+        <div>♻ RECYCLED NANITES: <span id="scrap-txt">0</span></div>
+        <div>⏳ WEAPON TIMER: <span id="timer-txt">09:59</span></div>
+        <div id="msg-log">SYSTEM: Beware! If Toxicity reaches 100%, REALITY COLLAPSES!</div>
+    </div>
+
+    <!-- A-FRAME 3D SCENE -->
+    <a-scene background="color: #030614">
+
+        <!-- LIGHTS -->
+        <a-ambient-light color="#223355"></a-ambient-light>
+        <a-directional-light position="5 20 10" color="#00ffff" intensity="0.8"></a-directional-light>
+        <a-point-light position="0 4 -12" color="#ff007f" intensity="2" distance="20"></a-point-light>
+
+        <!-- PLAYER RIG & VR HEADSET / CONTROLLER -->
+        <a-entity id="rig" position="0 0 4">
+            <a-camera position="0 1.6 0" look-controls wasd-controls>
+                <!-- In-Headset VR HUD Attached to Camera View -->
+                <a-entity position="0 0.8 -1.2">
+                    <a-text id="vr-hud-text" value="TOXICITY: 20% | MACHINE HP: 100%" align="center" color="#00ffff"
+                        width="2"></a-text>
+                </a-entity>
+
+                <!-- Crosshair / Reticle for VR Laser Click -->
+                <a-cursor id="reticle" color="#00ffff" fuse="false" raycaster="objects: .clickable"
+                    geometry="primitive: ring; radiusInner: 0.015; radiusOuter: 0.025"
+                    material="color: #00ffff; shader: flat" position="0 0 -1">
+                </a-cursor>
+
+                <!-- Player Right Hand (Materialized Weapon) -->
+                <a-entity id="player-gun" position="0.3 -0.25 -0.5" rotation="0 0 0">
+                    <a-box depth="0.4" height="0.08" width="0.06" color="#00ffcc"
+                        material="emissive: #00ffcc; emissiveIntensity: 0.4"></a-box>
+                    <a-cylinder radius="0.02" height="0.3" position="0 0.05 -0.2" rotation="90 0 0"
+                        color="#ff0077"></a-cylinder>
+                </a-entity>
+            </a-camera>
+
+            <!-- VR Laser Controllers for Meta Quest / Vive / Index -->
+            <a-entity laser-controls="hand: right" raycaster="objects: .clickable; lineColor: #00ffff"></a-entity>
+            <a-entity laser-controls="hand: left" raycaster="objects: .clickable; lineColor: #ff0077"></a-entity>
+        </a-entity>
+
+        <!-- FUTURISTIC 4000 AD CYBER-PLATFORM -->
+        <a-cylinder position="0 -0.1 0" radius="18" height="0.2" color="#0b1120"
+            material="roughness: 0.4; metalness: 0.8"></a-cylinder>
+        <a-ring position="0 0.02 0" rotation="-90 0 0" radius-inner="17.5" radius-outer="18" color="#00f0ff"
+            material="emissive: #00f0ff"></a-ring>
+
+        <!-- BACKGROUND FUTURISTIC MEGAPOLIS TOWERS -->
+        <a-box position="-25 20 -30" width="8" depth="8" height="60" color="#060c18"
+            material="wireframe: true; wireframeLinewidth: 2; color: #0055ff"></a-box>
+        <a-box position="25 25 -35" width="10" depth="10" height="70" color="#060c18"
+            material="wireframe: true; wireframeLinewidth: 2; color: #00aaff"></a-box>
+        <a-box position="0 35 -50" width="16" depth="12" height="90" color="#080e22"
+            material="wireframe: true; wireframeLinewidth: 2; color: #ff0077"></a-box>
+
+        <!-- ============================================== -->
+        <!-- THE 9 CHARACTERS & NARRATIVE ELEMENTS          -->
+        <!-- ============================================== -->
+
+        <!-- ALLY 02: Eco-Siphon Specialist (Cleans with you) -->
+        <a-entity id="char-02" position="-4 1.2 0" class="clickable" onclick="interactAlly('02')">
+            <a-cylinder height="1.6" radius="0.3" color="#00a8ff"></a-cylinder>
+            <a-sphere position="0 1 0" radius="0.25" color="#e0f7ff"></a-sphere>
+            <a-text value="[02] RECYCLER" position="0 1.5 0" align="center" color="#00a8ff" width="3"></a-text>
+        </a-entity>
+
+        <!-- ALLY 03: Heavy Plasma Vanguard -->
+        <a-entity id="char-03" position="4 1.2 0" class="clickable" onclick="interactAlly('03')">
+            <a-cylinder height="1.8" radius="0.35" color="#ffaa00"></a-cylinder>
+            <a-sphere position="0 1.1 0" radius="0.28" color="#ffe8b3"></a-sphere>
+            <a-text value="[03] HEAVY GUNNER" position="0 1.6 0" align="center" color="#ffaa00" width="3"></a-text>
+        </a-entity>
+
+        <!-- ALLY 04: Quantum Formula Scientist -->
+        <a-entity id="char-04" position="-6 1.2 2" class="clickable" onclick="interactAlly('04')">
+            <a-cylinder height="1.5" radius="0.28" color="#9933ff"></a-cylinder>
+            <a-sphere position="0 0.95 0" radius="0.22" color="#e6ccff"></a-sphere>
+            <a-text value="[04] FORMULA HOLDER" position="0 1.4 0" align="center" color="#9933ff" width="3"></a-text>
+        </a-entity>
+
+        <!-- FALLEN CRO 05 (Memorial Hologram Log) -->
+        <a-entity id="char-05" position="6 0.6 2" class="clickable" onclick="interactAlly('05')">
+            <a-box height="0.4" width="0.8" depth="0.8" color="#333344"></a-box>
+            <a-cone position="0 0.8 0" radius-bottom="0.4" radius-top="0.05" height="1.2" color="#ff0055"
+                material="opacity: 0.5; transparent: true"></a-cone>
+            <a-text value="[05] CRO CASUALTY LOG" position="0 1.6 0" align="center" color="#ff0055" width="3"></a-text>
+        </a-entity>
+
+        <!-- ALLY 06: Chip Dimension Physicist -->
+        <a-entity id="char-06" position="0 1.2 7" rotation="0 180 0" class="clickable" onclick="interactAlly('06')">
+            <a-cylinder height="1.5" radius="0.28" color="#00ffaa"></a-cylinder>
+            <a-sphere position="0 0.95 0" radius="0.22" color="#ccffeb"></a-sphere>
+            <a-text value="[06] CHIP PHYSICIST" position="0 1.4 0" align="center" color="#00ffaa" width="3"></a-text>
+        </a-entity>
+
+        <!-- ============================================== -->
+        <!-- BOSS MACHINE & HOSTILE AI CHARACTERS           -->
+        <!-- ============================================== -->
+
+        <!-- CENTRAL 3D CHIP MATERIALIZER MACHINE & ROGUE AI 07 -->
+        <a-entity id="core-machine" position="0 3 -12">
+            <!-- 3D Printer / Summon Portal Geometry -->
+            <a-torus radius="3" radius-tubular="0.1" color="#ff0055"
+                material="emissive: #ff0055; emissiveIntensity: 0.6"
+                animation="property: rotation; to: 0 360 0; loop: true; dur: 8000; easing: linear"></a-torus>
+            <a-torus radius="2.2" radius-tubular="0.08" color="#00ffff" material="emissive: #00ffff"
+                animation="property: rotation; to: 360 0 360; loop: true; dur: 5000; easing: linear"></a-torus>
+
+            <!-- Rogue AI 07 Core (Clickable Boss Target) -->
+            <a-sphere id="ai-boss-07" class="clickable" radius="1.2" color="#ff0033" material="wireframe: true"
+                onclick="attackBoss()">
+                <a-text value="[07] PRIME ROGUE AI\n(CLICK TO ATTACK)" position="0 1.8 0" align="center" color="#ff0033"
+                    width="5"></a-text>
+            </a-sphere>
+        </a-entity>
+
+        <!-- ENEMY 08: Bio-Corruptor (Spreads Pollution) -->
+        <a-entity id="char-08" position="-7 2 -8" class="clickable" onclick="attackPolluter()">
+            <a-octahedron radius="0.9" color="#bf00ff" material="emissive: #800080"
+                animation="property: position; to: -7 2.8 -8; dir: alternate; loop: true; dur: 1500"></a-octahedron>
+            <a-text value="[08] CORRUPTOR\n(Spreading Sludge)" position="0 1.5 0" align="center" color="#bf00ff"
+                width="3.5"></a-text>
+        </a-entity>
+
+        <!-- ENEMY 09: Goliath AI Enforcer -->
+        <a-entity id="char-09" position="7 2 -8" class="clickable" onclick="attackGoliath()">
+            <a-box width="1.6" height="2.2" depth="1.2" color="#334466"
+                material="wireframe: true; color: #ff0055"></a-box>
+            <a-text value="[09] GOLIATH SHIELD\n(Protecting Core)" position="0 1.8 0" align="center" color="#ff3333"
+                width="3.5"></a-text>
+        </a-entity>
+
+        <!-- DYNAMIC POLLUTION NODES (Sludge that must be recycled) -->
+        <a-entity id="sludge-container"></a-entity>
+
+    </a-scene>
+
+    <!-- GAME LOGIC SCRIPT -->
+    <script>
+        // Game State Variables
+        let toxicity = 20;
+        let bossHealth = 1000;
+        let maxBossHealth = 1000;
+        let recycledScrap = 0;
+        let weaponSecondsLeft = 600; // 10 minutes
+        let isGameOver = false;
+
+        const toxFill = document.getElementById('toxicity-fill');
+        const toxTxt = document.getElementById('tox-txt');
+        const bossFill = document.getElementById('boss-fill');
+        const bossTxt = document.getElementById('boss-txt');
+        const scrapTxt = document.getElementById('scrap-txt');
+        const timerTxt = document.getElementById('timer-txt');
+        const msgLog = document.getElementById('msg-log');
+        const vrText = document.getElementById('vr-hud-text');
+        const sludgeContainer = document.getElementById('sludge-container');
+
+        // Spawn initial toxic sludge nodes on the platform
+        function spawnSludge() {
+            if (isGameOver) return;
+            const id = 'sludge-' + Math.random().toString(36).substr(2, 9);
+            const x = (Math.random() - 0.5) * 16;
+            const z = (Math.random() * -12) + 2;
+
+            const node = document.createElement('a-cylinder');
+            node.setAttribute('id', id);
+            node.setAttribute('class', 'clickable');
+            node.setAttribute('position', `${x} 0.05 ${z}`);
+            node.setAttribute('radius', '0.9');
+            node.setAttribute('height', '0.1');
+            node.setAttribute('color', '#a300cc');
+            node.setAttribute('material', 'emissive: #ff00aa; opacity: 0.85; transparent: true');
+
+            // Floating label
+            const label = document.createElement('a-text');
+            label.setAttribute('value', '☣ TOXIC SLUDGE\n[CLICK TO RECYCLE]');
+            label.setAttribute('position', '0 0.8 0');
+            label.setAttribute('align', 'center');
+            label.setAttribute('color', '#ff66cc');
+            label.setAttribute('scale', '0.6 0.6 0.6');
+            node.appendChild(label);
+
+            // Click to siphon and recycle
+            node.addEventListener('click', function () {
+                cleanSludge(node);
+            });
+
+            sludgeContainer.appendChild(node);
+        }
+
+        // Initialize initial sludge
+        for (let i = 0; i < 5; i++) {
+            spawnSludge();
+        }
+
+        // Clean / Siphon Mechanic
+        function cleanSludge(el) {
+            if (isGameOver) return;
+            el.parentNode.removeChild(el);
+            toxicity = Math.max(0, toxicity - 6);
+            recycledScrap += 15;
+            updateUI();
+            logMsg("RECYCLED: +15 Nanites purified! Toxicity dropped by 6%.");
+
+            // Gun flash
+            flashGun("#00ffcc");
+        }
+
+        // Attack Boss [07]
+        function attackBoss() {
+            if (isGameOver) return;
+
+            // RULE: If toxicity > 30%, Boss Shield is impervious!
+            if (toxicity > 30) {
+                logMsg("IMMUNE! [07] is protected by high atmospheric toxicity! Clean the sludge first!");
+                flashGun("#ff0000");
+                return;
+            }
+
+            const dmg = 45;
+            bossHealth = Math.max(0, bossHealth - dmg);
+            flashGun("#ffff00");
+            logMsg(`HIT! [07] Core took ${dmg} DMG! HP: ${bossHealth}/${maxBossHealth}`);
+            updateUI();
+
+            if (bossHealth <= 0) {
+                triggerVictory();
+            }
+        }
+
+        // Attack Corruptor [08]
+        function attackPolluter() {
+            toxicity = Math.max(0, toxicity - 10);
+            logMsg("WEAKENED! Corruptor [08] suppressed! -10% Toxicity.");
+            flashGun("#00f0ff");
+            updateUI();
+        }
+
+        // Attack Goliath [09]
+        function attackGoliath() {
+            logMsg("DEFLECTED! Goliath [09] armor deflected your shot. Focus on Recycled ammo!");
+            flashGun("#ff5500");
+        }
+
+        // Character Dialogues
+        function interactAlly(id) {
+            switch (id) {
+                case '02':
+                    logMsg("[02 RECYCLER]: 'Keep siphoning the purple sludge, [01]! We convert it to ammo!'");
+                    break;
+                case '03':
+                    logMsg("[03 GUNNER]: 'Weapons materialize for only 10 mins! Don't let your timer expire!'");
+                    break;
+                case '04':
+                    logMsg("[04 FORMULA]: 'I hold the stabilization formula. If [07] gets this, physical reality dies.'");
+                    break;
+                case '05':
+                    logMsg("[05 MEMORIAL]: 'Apex CRO was terminated here when [07] seized the 3D-printer machine.'");
+                    break;
+                case '06':
+                    logMsg("[06 PHYSICIST]: '[07] cannot stay in reality if toxicity drops below 10%! Purify the zone!'");
+                    break;
+            }
+        }
+
+        function flashGun(col) {
+            const gun = document.getElementById('player-gun').querySelector('a-box');
+            gun.setAttribute('color', col);
+            setTimeout(() => gun.setAttribute('color', '#00ffcc'), 200);
+        }
+
+        function logMsg(txt) {
+            msgLog.innerText = ">> " + txt;
+        }
+
+        function updateUI() {
+            toxFill.style.width = toxicity + "%";
+            toxTxt.innerText = Math.round(toxicity) + "%";
+
+            const bPct = Math.round((bossHealth / maxBossHealth) * 100);
+            bossFill.style.width = bPct + "%";
+            bossTxt.innerText = bPct + "%";
+
+            scrapTxt.innerText = recycledScrap;
+
+            const m = Math.floor(weaponSecondsLeft / 60).toString().padStart(2, '0');
+            const s = (weaponSecondsLeft % 60).toString().padStart(2, '0');
+            timerTxt.innerText = `${m}:${s}`;
+
+            vrText.setAttribute('value', `TOXICITY: ${Math.round(toxicity)}% | MACHINE HP: ${bPct}% | SCRAP: ${recycledScrap}`);
+        }
+
+        // GAME LOOP: Passive toxicity rise & weapon countdown
+        setInterval(() => {
+            if (isGameOver) return;
+
+            // Toxicity constantly climbs because AI [08] pumps nanite sludge
+            toxicity += 0.8;
+
+            // Weapon countdown (10 minute limitation)
+            if (weaponSecondsLeft > 0) weaponSecondsLeft--;
+
+            // Periodic sludge spawn
+            if (Math.random() < 0.25) {
+                spawnSludge();
+            }
+
+            // CHECK FAIL CONDITION: Eco-Collapse
+            if (toxicity >= 100) {
+                triggerGameOver("GAME OVER: Atmospheric Toxicity hit 100%! Physical world has dissolved into corrupt code!");
+                return;
+            }
+
+            // CHECK WEAPON EXPIRATION
+            if (weaponSecondsLeft <= 0) {
+                triggerGameOver("GAME OVER: Your materialized weapons de-materialized back to the chip! You were overrun!");
+                return;
+            }
+
+            updateUI();
+        }, 1000);
+
+        function triggerGameOver(reason) {
+            isGameOver = true;
+            alert(reason);
+            location.reload();
+        }
+
+        function triggerVictory() {
+            isGameOver = true;
+            alert("VICTORY! The 3D Materializer is destroyed and the nanite pollution is contained! Year 4000 is saved!");
+            location.reload();
+        }
+    </script>
+</body>
+
+</html>
